@@ -1,10 +1,10 @@
 # KIP Data Logger — Public Documentation
 
-**Public documentation edition:** 2026-12-23
+**Public documentation edition:** 2026-12-23 (revision 2)
 
 KIP Data Logger acquires sensor measurements from a powered Bridge and remote Nodes, retains data during outages, and displays historical measurements in a web browser.
 
-These documents are reviewed public copies of the approved engineering documentation. Each retains its source document version, date and applicable software baseline. Installation-specific information and internal engineering records are not included. Version-specific features and verification limitations remain important: check the actual installed versions before following a procedure. This edition represents the approved Website refactor source baseline (Node 0.1.30, Bridge 0.1.48, Website 0.1.11); some sections describe earlier versions. It does not claim that later development releases are approved or that physical qualification is complete.
+These documents are reviewed public copies of the approved engineering documentation. Each retains its source document version, date and applicable software baseline. Installation-specific information and internal engineering records are not included. Version-specific features and verification limitations remain important: check the actual installed versions before following a procedure. This edition represents the approved Website refactor source baseline (Node 0.1.30, Bridge 0.1.48, Website 0.1.11); some sections describe earlier versions. System Design includes a reviewed scheduled-communications and RTC supplement for Node 0.1.32, Bridge 0.1.50 and Website 0.1.15. Physical qualification is not implied.
 
 ## User and installation guides
 
@@ -16,13 +16,9 @@ These documents are reviewed public copies of the approved engineering documenta
 ## Technical reference
 
 - [Requirements](Requirements.md) — intended functions and verification boundaries.
-- [System Design](System-Design.md) — system architecture, acquisition, communication and storage.
+- [System Design](System-Design.md) — system architecture, acquisition, communications and timing diagrams, RTC buffering, clock synchronization and storage.
 - [Sensor Capability Catalog](Sensor-Capability-Catalog.md) — supported sensors and candidate technologies.
 - [Communications Optimization and Time Synchronization](Communications-Optimization-and-Time-Synchronization-Plan.md)
-- [Communications Diagnostics](Phase-5-Communications-Diagnostics.md)
-- [Scheduled Communications](Phase-6-Scheduled-Communications.md)
-- [Autonomous Sleep/Wake](Phase-7-Autonomous-Sleep-Wake.md)
-- [RTC Buffer and Clock Synchronization](RTC-Buffer-and-Clock-Synchronization.md)
 
 ## Enclosure and drawings
 

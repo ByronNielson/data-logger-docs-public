@@ -4,7 +4,9 @@
 **Date:** 2026-12-21 (CST)  
 **Scope:** Current roadmap, implementation boundaries and acceptance order.  
 **Baseline:** Node 0.1.26, Bridge 0.1.44, Website 0.1.4; internal qualification records.  
-**Edition:** Public documentation copy; source history and internal qualification records are maintained separately. See the [public index](README.md).
+**Edition:** Public documentation copy, revision 2 (2026-12-23); source history and internal qualification records are maintained separately. See the [public index](README.md).
+
+**Current scheduled operation:** See the reviewed [System Design](System-Design.md) supplement for Node 0.1.32 / Bridge 0.1.50. Its slot-only radio behavior supersedes earlier awake/opt-in statements in this historical optimization plan.
 
 ## Updated optimization and synchronization plan
 
@@ -26,7 +28,7 @@ Requirements retain scheduled forwarding and alternate configured paths/selectiv
 
 ## Verification references
 
-[RTC synchronization](RTC-Buffer-and-Clock-Synchronization.md), [Phase 5](Phase-5-Communications-Diagnostics.md), [Phase 6](Phase-6-Scheduled-Communications.md), [Phase 7](Phase-7-Autonomous-Sleep-Wake.md) and current bridge/website qualification. Grade physical and clock reliability separately from source and operator-reported sample delivery.
+[System Design](System-Design.md) contains scheduled communication timing, RTC synchronization and buffer design. Grade physical and clock reliability separately from source and operator-reported sample delivery.
 
 ## Revision and evidence
 

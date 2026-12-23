@@ -4,7 +4,9 @@
 **Date:** 2026-12-22 (CST)  
 **Scope:** Step-by-step commissioning of a remote Node, initially awake.  
 **Baseline:** Node 0.1.26, Bridge 0.1.44, Website 0.1.4; internal qualification records.  
-**Edition:** Public documentation copy; source history and internal qualification records are maintained separately. See the [public index](README.md).
+**Edition:** Public documentation copy, revision 2 (2026-12-23); source history and internal qualification records are maintained separately. See the [public index](README.md).
+
+For the later Node 0.1.32 / Bridge 0.1.50 source baseline, [System Design](System-Design.md) describes normal slot-only radio operation and scheduled sleep. The procedures below retain their original version scope.
 
 ## Before starting
 
@@ -135,7 +137,7 @@ Keep l0 for normal bench work. When assigned with a confirmed upload interval, c
 - RTC / schedule / recording / recovery: ________________________________
 - Date / operator / result: _____________________________________________
 
-Source basis: Node main (internal source reference) (v0.1.26); website main (internal source reference); [Bridge Commissioning Guide](Bridge-Commissioning-Guide.md) and [Phase 7 Autonomous Sleep/Wake](Phase-7-Autonomous-Sleep-Wake.md). Procedure checked against source; operator reports initial awake Node samples reaching hosted display after hardware repair. Per-channel rate, RTC retention, recovery, autonomous and battery qualification remain open.
+Source basis: Node main (internal source reference) (v0.1.26); website main (internal source reference); [Bridge Commissioning Guide](Bridge-Commissioning-Guide.md) and [System Design](System-Design.md) (scheduled communications and sleep). Procedure checked against source; operator reports initial awake Node samples reaching hosted display after hardware repair. Per-channel rate, RTC retention, recovery, autonomous and battery qualification remain open.
 
 ## Revision and evidence
 
