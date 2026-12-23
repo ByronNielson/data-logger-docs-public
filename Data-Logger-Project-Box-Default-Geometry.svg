@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1455" viewBox="0 0 1000 1455">
+  <title>Data logger project box v1.4.1 — default geometry with prototype PCB overlay</title>
+  <desc>Dimensioned plan view, cover removed. Board centered along both axes; no nominal interference. All dimensions in inches.</desc>
+  <defs><marker id="a" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#344054"/></marker></defs>
+  <rect width="1000" height="1455" fill="white"/>
+  <g font-family="Arial, sans-serif" fill="#172b3a">
+    <text x="38" y="42" font-size="25" font-weight="bold">Data logger project box — default geometry</text>
+    <text x="38" y="68" font-size="15" fill="#475569">v1.4.1 | Top view, cover removed | Dimensions in inches | Scale: 120 px/in</text>
+    <!-- Origin (170,706.2), X right, Y up; 120 pixels/inch -->
+    <rect x="170" y="106.2" width="420" height="600" rx="6" fill="#d8e0e7" stroke="#344054" stroke-width="2"/>
+    <rect x="182" y="118.2" width="396" height="576" fill="#f7f9fb" stroke="#344054" stroke-width="1.5"/>
+    <g fill="#df9b86" stroke="#86442f" stroke-width="1.5">
+      <circle cx="194" cy="130.2" r="21"/><circle cx="566" cy="130.2" r="21"/><circle cx="194" cy="682.2" r="21"/><circle cx="566" cy="682.2" r="21"/>
+    </g>
+    <g fill="#78a9d3" stroke="#285984" stroke-width="1.5">
+      <circle cx="248" cy="214.2" r="21"/><circle cx="512" cy="214.2" r="21"/><circle cx="248" cy="598.2" r="21"/><circle cx="512" cy="598.2" r="21"/>
+    </g>
+    <rect x="222.5" y="187.5" width="315" height="437.4" fill="#47a36c" fill-opacity="0.28" stroke="#18733d" stroke-width="2" stroke-dasharray="7 4"/>
+    <g fill="white" stroke="#344054" stroke-width="1.4">
+      <circle cx="194" cy="130.2" r="7.2"/><circle cx="566" cy="130.2" r="7.2"/><circle cx="194" cy="682.2" r="7.2"/><circle cx="566" cy="682.2" r="7.2"/>
+      <circle cx="248" cy="214.2" r="9"/><circle cx="512" cy="214.2" r="9"/><circle cx="248" cy="598.2" r="9"/><circle cx="512" cy="598.2" r="9"/>
+    </g>
+    <g stroke="#344054" stroke-width="1" fill="none">
+      <path d="M170 100V80 M590 100V80"/><path d="M174 88H586" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M163 106.2H80 M163 706.2H80"/><path d="M95 110.2V702.2" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M248 204V151 M512 204V151"/><path d="M252 159H508" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M258 214.2H378 M258 598.2H378"/><path d="M368 218.2V594.2" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M170 713V755 M248 618V755"/><path d="M174 744H244" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M164 598.2H115 M164 706.2H115"/><path d="M128 602.2V702.2" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M222.5 630V797 M537.5 630V797"/><path d="M226.5 786H533.5" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M544 187.5H625 M544 624.9H625"/><path d="M614 191.5V620.9" marker-start="url(#a)" marker-end="url(#a)"/>
+    </g>
+    <g font-size="16" text-anchor="middle"><text x="380" y="82">3.50</text><text transform="translate(85 406) rotate(-90)">5.00</text><text x="380" y="152">2.20</text><text transform="translate(358 406.2) rotate(-90)">3.20</text><text x="209" y="738">0.65</text><text transform="translate(118 652.2) rotate(-90)">0.90</text><text x="380" y="779" fill="#18733d">PCB 2.625</text><text transform="translate(605 406.2) rotate(-90)" fill="#18733d">PCB 3.645</text></g>
+    <path d="M170 706.2l-12 14" stroke="#344054"/><text x="115" y="735" font-size="13">(0,0)</text>
+    <g font-size="15"><text x="660" y="130" font-size="18" font-weight="bold">Legend / notes</text>
+      <rect x="660" y="151" width="22" height="14" fill="#d8e0e7" stroke="#344054"/><text x="693" y="163">0.10 wall / floor / lid</text>
+      <circle cx="671" cy="190" r="10" fill="#df9b86" stroke="#86442f"/><text x="693" y="195">Cover post, Ø0.350</text>
+      <circle cx="671" cy="222" r="10" fill="#78a9d3" stroke="#285984"/><text x="693" y="227">Board post, Ø0.350</text>
+      <rect x="660" y="243" width="22" height="14" fill="#47a36c" fill-opacity="0.28" stroke="#18733d" stroke-dasharray="4 2"/><text x="693" y="255">Prototype PCB outline</text>
+      <text x="660" y="286" fill="#18733d">Centered X and Y (default)</text>
+      <text x="660" y="310">Outside edge radius: 0.05</text><text x="660" y="329" font-weight="bold">PCB edge distances</text><text x="660" y="355">X hole to edge: 0.2125</text><text x="660" y="380">Y hole to edge: 0.2225</text>
+      <text x="660" y="424" font-weight="bold">Vertical dimensions</text><text x="660" y="450">Assembled height: 2.00</text><text x="660" y="475">Board post height: 0.40</text><text x="660" y="500">Board seating Z: 0.50</text><text x="660" y="525">PCB thickness: assumed 0.063</text>
+      <text x="660" y="575" fill="#18733d" font-weight="bold">Default fit: no interference</text><text x="660" y="600">PCB-to-cover-post clearance:</text><text x="660" y="623">0.358 minimum (all corners)</text><text x="660" y="652">PCB-to-wall: X 0.3375, Y 0.5775</text><text x="660" y="675">Effective offsets: X 0.65, Y 0.90</text>
+    </g>
+    <text x="38" y="844" font-size="13" fill="#475569">PCB hole diameter shown as assumed 0.150 clearance; cover and board post pilot holes are 0.120.</text>
+    <text x="38" y="864" font-size="13" fill="#475569">Centered offsets recompute independently from box dimensions and post spacing. Drawing reflects nominal geometry, not measured or printed fit.</text>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#172b3a">
+    <path d="M38 888H962" stroke="#cbd5e1"/>
+    <text x="38" y="920" font-size="20" font-weight="bold">Cover locating lip — installed cross-section</text>
+    <text x="38" y="944" font-size="14" fill="#475569">Enlarged section through a straight wall, away from corner bosses; all dimensions in inches.</text>
+    <!-- 600 px/in. wall 0.10, lid 0.10, lip width 0.08, gap 0.01, recess 0.05 -->
+    <rect x="90" y="1034" width="60" height="118" fill="#d8e0e7" stroke="#344054" stroke-width="1.5"/>
+    <path d="M120 974H440V1034H204V1064H156V1034H90V1004A30 30 0 0 1 120 974Z" fill="#e0b778" stroke="#805a27" stroke-width="1.5"/>
+    <path d="M90 1034H440" stroke="#64748b" stroke-dasharray="5 4"/>
+    <g stroke="#344054" stroke-width="1" fill="none">
+      <path d="M204 1064H276 M440 1034H276 M265 1038V1060" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M156 1070V1097 M204 1070V1097 M160 1088H200" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M90 1154V1176 M150 1154V1176 M94 1168H146" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M153 1050L365 1115"/>
+    </g>
+    <g font-size="14"><text x="281" y="1054">0.05 recess</text><text x="180" y="1110" text-anchor="middle">0.08 lip</text><text x="120" y="1160" text-anchor="middle">0.10</text><text x="373" y="1120">0.010 side clearance</text><text x="260" y="1009" text-anchor="middle">0.10 lid plate</text>
+      <text x="600" y="995" font-weight="bold">Lip notes</text><text x="600" y="1020">Print lid exterior-face down.</text><text x="600" y="1043">Lip clears all four screw bosses.</text><text x="600" y="1066">Recess = 0 disables the lip.</text><text x="600" y="1089">Outside assembled Z remains 2.00.</text><text x="600" y="1112">Nominal fit; verify on printer.</text>
+    </g>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#172b3a">
+    <path d="M38 1194H962" stroke="#cbd5e1"/>
+    <text x="38" y="1226" font-size="20" font-weight="bold">Exterior rounding — box bottom cross-section</text>
+    <text x="38" y="1250" font-size="14" fill="#475569">Enlarged straight-wall section, 600 px/in; vertical corners also rounded in plan.</text>
+    <path d="M90 1272H150V1358H440V1418H120A30 30 0 0 1 90 1388Z" fill="#d8e0e7" stroke="#344054" stroke-width="1.5"/>
+    <path d="M120 1388L99 1409" stroke="#344054" marker-end="url(#a)"/><path d="M120 1388L230 1315H290" fill="none" stroke="#344054"/>
+    <text x="298" y="1319" font-size="15" font-weight="bold">R0.05</text>
+    <path d="M450 1358H480 M450 1418H480 M470 1362V1414" fill="none" stroke="#344054" marker-start="url(#a)" marker-end="url(#a)"/>
+    <text x="486" y="1393" font-size="14">0.10 floor</text>
+    <text x="600" y="1295" font-size="15" font-weight="bold">Rounded exterior edges</text>
+    <text x="600" y="1321" font-size="14">Box: bottom perimeter and vertical corners.</text>
+    <text x="600" y="1345" font-size="14">Lid: top perimeter and vertical corners.</text>
+    <text x="600" y="1369" font-size="14">Seam: flat, matching rounded outlines.</text>
+    <text x="600" y="1393" font-size="14">Set radius to zero for square edges.</text>
+    <text x="600" y="1417" font-size="14">Maximum radius = wall thickness.</text>
+  </g>
+</svg>

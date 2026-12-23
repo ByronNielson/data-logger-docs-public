@@ -1,0 +1,41 @@
+# Data Logger — Phase 7 Autonomous Sleep/Wake
+
+**Document version:** 1.1.1  
+**Date:** 2026-12-21 (CST)  
+**Scope:** Opt-in power-mode implementation and target acceptance.  
+**Baseline:** Node 0.1.26, Bridge 0.1.44, Website 0.1.4; internal qualification records.  
+**Edition:** Public documentation copy; source history and internal qualification records are maintained separately. See the [public index](README.md).
+
+## Current sleep/wake implementation and qualification
+
+Node 0.1.26 is unchanged functionally from the first Phase 7 implementation. Default awake; persistent l1 opt-in, l0 disable; q is the separate manual retention test, b warm restart. First-pass automatic sleep eligibility: assigned node, valid UTC/storage/grant schedule, periodic enabled channels at least 5 s, no enabled Dallas or on-request acquisition. These are implementation restrictions and not final requirements. Sample-only wakes omit radio; routine timer wake avoids the cold-start serial delay; communication at allocated window uses fresh generation/time/grant, bounded recovery and retained/flash queue semantics. No extra radio wakes for normal clock sync. Bridge recovery and Node 0 durable SD storage do not change the Node sleep algorithm.
+
+The operator reports awake samples from newly commissioned Node after RTC ground continuity repair; this does not constitute autonomous low-power validation. Exercise warm reset and pending RTC/flash preservation, appropriate sleep/wake schedule, timer wake, radio-only duty-cycle, retained data through normal sleep, contact recovery with multiple nodes, and measured current on the actual battery system and external sensors. Website expected-sleep/contact indications are estimates, not current or wake measurements. Record actual i/s/t counters and current; do not infer battery life from USB test. See [current RTC design](RTC-Buffer-and-Clock-Synchronization.md) and [Node commissioning](Node-Commissioning-Guide.md).
+
+## Sampling and diagnostics
+
+Both firmwares associate the acquisition with the actual UTC second observed before starting the sensor group, including the start of a Dallas conversion. The due check prevents starting a new acquisition in a second already recorded for that channel; it leaves the deadline eligible until UTC advances, rather than manufacturing a later timestamp. Invalid clock and backward guard continue to suppress invalid records; missed slots remain measurable. On the node also compare against retained/flash last-record UTC. Preserve independent rates and paired BMP pressure raw-temperature compensation. No historical data is rewritten. This is an implemented correction, not evidence that timestamp defects have disappeared.
+
+Latest transmission-window diagnostics expose window-specific first and last packet offsets, packet/sample counts, and node backlog/retirement context. Bridge receive timestamp and node send timestamp are different observations; do not interpret them as exact RF airtime or end-to-end latency. Window data is for the latest observed window, and some diagnostics reset at reboot. No new schedule metadata is required by the graph.
+
+## Opt-in autonomous operation
+
+- Default awake (legacy bench behavior). Serial l1 enables autonomous sleep persistently; l0 disables it. Serial b calls esp_restart() for warm-reset testing, preserving retained/flash state under existing retention validation. q remains the manual five-second sleep test.
+- First-pass automatic sleep eligibility: assigned node with valid configuration and scheduled bridge, periodic enabled channels at intervals >=5 seconds, no enabled Dallas or on-request channel. Fast or unsupported workloads remain awake. Eligibility threshold is a conservative implementation decision, not a hardware minimum or a finalized requirement. Local serial opt-in rather than a new remote power-mode configuration protocol.
+- Routine deep-sleep wakes validate retained wake intent and cadence state; cold/ordinary reboot retains the previous service delay. Skip the cold delay and legacy initialization on routine wakes. Sample-only wakes leave radio off, initialize enabled on-board sensor groups, and sample according to retained UTC cadence. Try AHT calibrated/idle status before reset; communication wakes enumerate normal capabilities. Mount LittleFS without formatting on routine wake, recover existing retained and flash samples. RTC-only cadence is separate from the existing sample buffer. RTC and storage must be usable; invalid/missing state falls back to awake recovery rather than generating timestamps.
+- Communication wake targets the next assigned slot with a 10-second preparation lead, 3-second post-slot tail and a further early wake allowance for integer-second RTC timing. Reacquire fresh schedule, clock and grant. No normal physical transmission without fresh permission; retain samples through outages. If no valid schedule is obtained within the bounded awake recovery period, plan a 30-second retry. Continue sampling during the communication session. Apply existing received configuration updates; do not assume commands sent to an asleep node arrive until its next successful session.
+- Sleep until earliest next sample or communication wake, subject to an early timer margin. Preserve existing buffer overflow, ACK, journal and retry semantics. The actual wake lead/tail, oscillator drift, radio setup/recovery and charge consumption require measurement. No mesh forwarding, multi-hop schedule, or new hardware power switches in this increment.
+- Retained diagnostics accumulate completed autonomous sleep cycles' planned sleep duration, awake/radio-on duration, sample count and ACK retirement, plus the current boot counters. Reported times are software estimates; not a measured current/energy result. Ordinary resets/reflash may reset session totals. A sleeping node is not continuously accessible by USB serial; inspect diagnostics while awake, or disable sleep via l0 in an awake service interval. Setting an enabled channel to a shorter interval than the eligibility threshold leaves the node awake when applied.
+
+## Next bench acceptance
+1. Use the verified installed baseline or build both boards from the verified source and deploy website only when authorized. Start awake (l0). Verify versions, configured channels and upload interval. Capture baseline and later t reports with four one-second channels; check timestamp duplicate/missed counters and CSV time continuity, rates, storage accounting, disabled synthetic Test and window offsets.
+2. Verify approximate graph update display using 1- and 2-minute interval changes; no requirement for exact timestamp. Confirm existing configuration confirmation and recording rollover.
+3. Test b with nonempty RTC and nonempty flash backlog (if necessary temporarily interrupt bridge, f, allow further acquisition, b while powered). Check restart reason software, recovered RTC, flash pending, no loss of committed records, schedule reacquisition and durable delivery. Manual q already demonstrated RTC retention; do not confuse power removal with warm reset.
+4. Set enabled node channels to 10 or 15 seconds and upload interval to 1 minute, confirm applied, enable l1. Observe automatic sample-only wake and communication wake cycles, cumulative diagnostics, recordings and sleeping status. Check no normal data TX outside assigned slot, valid clock/grant on communications wake, no unexpected repeated cold-start delay, expected sample rate and backlog clearance. Verify configuration changes during sleep; temporarily disconnect bridge and verify bounded retry and recovery. Use l0 during an awake session to return to bench mode.
+5. Measure actual sleep/awake current and timing on battery hardware; repeat at longer upload intervals and representative sampling workloads. Deferred invalid/backward clock, endurance, interrupted spill, capacity and multi-node tests remain open.
+
+Phase 7 source is merged; automatic sleep and power qualification remain open.
+
+## Revision and evidence
+
+This revision consolidates current procedures and source-confirmed information. Historical results remain in the internal version history with their original versions and evidence; no new functional test was executed.
