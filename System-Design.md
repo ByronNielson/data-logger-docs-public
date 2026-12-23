@@ -4,7 +4,141 @@
 **Date:** 2026-12-22 (CST)  
 **Scope:** Current architecture, interfaces, implementation and design boundaries.  
 **Baseline:** Node 0.1.26, Bridge 0.1.44, Website 0.1.4; internal qualification records.  
-**Edition:** Public documentation copy; source history and internal qualification records are maintained separately. See the [public index](README.md).
+**Edition:** Public documentation copy, revision 2 (2026-12-23), including the reviewed current scheduled/RTC design supplement; source history and internal qualification records are maintained separately. See the [public index](README.md).
+
+## Current scheduled communications and RTC design supplement
+
+This reviewed public supplement covers Node 0.1.32 and Bridge 0.1.50,
+with website v0.1.15. It supersedes earlier awake-control and fixed-record
+descriptions below. The rest of this document retains the original reviewed
+source revision; the supplement is derived from the approved system design
+and consolidated clock/storage design. No field qualification is implied.
+
+## Scheduled communication and sleep design
+
+The following strict-session design supersedes prior awake control traffic, 15 s
+minimum slot, pre-slot preparation and post-slot completion diagrams/acceptance
+statements in this document. Older descriptions remain as historical context.
+Normal assigned Nodes use independent RTC sample deadlines and Bridge-driven
+radio session deadlines. The radio is shut down for sample-only wakes even if
+the CPU must remain up for fast sampling (<5 s) or a saved bench sleep-disable
+setting. Commissioning (unassigned or zero interval) stays explicitly awake; normal field settings are delivered only in the
+assigned slot. No unscheduled hello, time requests, capability refresh, data or
+commands. Bridge beacons remain broadcast continuously; an assigned Node with
+a missing/stale schedule or invalid RTC can perform bounded receive-only
+discovery to recover the schedule. Transmission requires a fresh current
+guarded slot and physical data also needs clock and nonce-matched grant.
+A short early receive-only wake may accommodate RTC rounding. A missed or
+failed session retains unacknowledged records for the next scheduled contact.
+No continuously awake radio fallback. Receiver power and actual RF boundaries
+remain subject to target qualification. A commanded sleep-disable changes CPU
+sleep only, not radio restrictions. Asynchronous alarms and scheduled relay
+operation are not implemented by this change.
+
+```text
+Example: update interval = transmission window = 60 s; 2 equal slots
+Bridge UTC offset  0       2                     28  30  32                    58  60
+                   | guard |<-- guarded session -->| G | G |<-- guarded session -->| G |
+                   |             Node 1               |             Node 2              |
+Node 1 radio       | prep + sync/config/inventory + samples/ACK + OFF ...             |
+Node 2 radio       | OFF..............................| prep + exchange + OFF ...    |
+                   |<------------ slot 30 s -------->|<------------ slot 30 s ------>|
+Each Node: sample-only wake(s) wherever independently due; radio stays OFF.
+           Radio wakes at assigned nominal start; transmit/receive control and data
+           in the guarded interval; shutdown as soon as initial backlog and
+           command exchange finish, or at the guarded cutoff. No periodic hello.
+```
+
+At 30 min update, up to 32 equal slots of 56.25 s; at 60 min, 112.5 s each.
+For period P seconds and minimum nominal slot M seconds, N = min(32, floor(P/M)),
+with exact offsets floor(P*1000*(n-1)/N) and floor(P*1000*n/N) ms. Guard = 2 s per edge.
+Nominal slot minimum defaults to 30 s (adjustable 30–3600 s, no greater than P).
+All existing Node reservations must remain valid. A 30 s nominal slot supplies 26 s
+guarded communication capacity. No separate transmission-window length or variable
+slot widths in this release.
+
+When the Node opens a session with hello, the Bridge attempts queued power
+and sensor configurations, then sends a generation- and slot-matched end
+marker. The Node synchronizes clock, obtains an explicit fresh grant, sends
+capability/storage/inventory and readback, and drains its entry backlog.
+A matching durable sample ACK alone retires records. Lost commands remain
+pending on the website until authoritative readback; commands arriving after
+the marker wait until a later session. Bridge command queues are volatile,
+website desired-state persists and is retried. At slot cutoff, radio shuts
+down even if incomplete; timing persists in RTC memory and appears at the next
+contact. No hardware timing or power compliance is claimed until measured.
+
+Full-session planning: guarded slot capacity minus estimated preparation,
+transfer/inventory/retries and completion. Radio prep and completion planning
+reserves are 10 s and 3 s. Transfer estimate is max of existing protocol-based
+budget and (for nonzero sample count) 9 s and ceil(samples * 8600/30) ms, a
+provisional conservative heuristic from a 30-record/8.6 s development stress
+test, not measured strict-session throughput. 30 records: 9 s transfer, 22 s
+full estimate, 4 s guarded margin in 30 s; 60 records: 17.2 s transfer, 30.2 s
+full estimate, -4.2 s guarded margin; enlarge the minimum width or interval.
+Actual previous session prep, data elapsed, radio-on total including shutdown,
+max, last ACK to guarded end and nominal width minus actual radio duration
+are displayed; the latter is not actual time remaining at shutdown.
+Pending at last contact is a retained snapshot, not a live count. Before/after
+and retired/retries describe prior completed session. Missing/stale telemetry
+is not proof of fit. Variable-width scheduling remains deferred.
+
+## RTC sample retention and clock synchronization
+
+This section describes the current clock and retention design, including compact storage and strict session behavior, superseding the original fixed-record and awake-control design.
+The RTC allocation remains 4060 bytes; the current compact arena is 3840
+bytes (variable sample count), not a fixed 192-sample capacity. The original
+192 × 20-byte capacity applies only to legacy retained records. Group sample
+runs by channel, first UTC and interval; retain raw words (and the exact paired
+BMP temperature word for pressure), split at gaps and timing/config changes.
+Retained state is pointer-free, checked on reset; reject invalid integrity
+and initialize after cold/brownout/power-on resets. RTC-only samples can be
+lost on complete power removal. Flash is independently recovered; do not
+claim atomic in-place RTC mutation or a tested flash endurance guarantee.
+
+Spill pending RTC runs to LittleFS grouped by channel when full or explicitly
+requested; flush, verify and retire only matching records. Preserve
+flash-before-RTC chronological order, recover exact overlap after interruption
+and fault uncertain overlap/corrupt journals rather than silently discard
+data. A matching durable Bridge ACK retires corresponding samples; a grant,
+clock sync or transmission alone does not. Apply ring/stop and configured
+capacity per stream; unsuccessful spill must not overwrite unacknowledged
+records outside that policy. The Bridge commits local and remote data in SD
+journals and retires matching records only after durable hosted ACK. Bridge
+volatile staging is not protected against full power loss. Legacy journals
+drain before compact journals; see the compact sample chain design for frame
+layout and storage capacity. Keep old recordings and do not downgrade with
+undrained compact data.
+
+Bridge UTC is disciplined by NTP; a fresh reference (last callback <24 h)
+checks the DS3231 and corrects invalid clocks or integer-second offsets above
+one second near a second boundary, verifying the write (retry on failure).
+The RTC is a coarse fallback when NTP is stale/unavailable. A Node negotiates
+clock capability with its assigned Bridge, checks the matching nonce and
+uses a 12-byte request / 32-byte response. Receipt and response timing are
+captured against monotonic clocks. Network RTT is the elapsed local time
+minus Bridge turnaround; estimate UTC at Node receipt as Bridge response
+UTC plus half that RTT. Reject stale/invalid responses, elapsed >5 s,
+turnaround greater than elapsed, or network RTT >1 s. Correct an invalid
+DS3231 or observed integer-second offset at least 2 s for NTP/system
+reference or at least 3 s for coarse RTC reference near the estimated second
+boundary, and verify readback. These decision thresholds do not establish
+absolute accuracy; asymmetric delay and calendar quantization remain.
+Normal assigned Nodes synchronize during scheduled contact only; no
+dedicated transmit wake outside the slot. On failure retain samples and
+retry in a later scheduled contact; explicit commissioning differs.
+
+All record/protocol timestamps are UTC; localized display is a presentation
+operation. Persist a conservative high-water UTC floor before any backward
+correction or setting to an already sampled second; include the latest known
+retained and persisted samples. Suppress acquisition timestamps until valid
+UTC exceeds that floor. If required persistence fails, abort correction.
+Existing records can drain. Never fabricate time, rewrite historical gaps,
+or emit a duplicate timestamp to hide a clock correction. The CSV
+TimelineSlotsV1 format keeps isolated missing slots empty and optional sparse
+absolute UTC anchors for minor off-grid shifts; rate changes or larger gaps
+start a new file. Physical clock precision, retention across reset, fault
+recovery, actual power and field reliability remain subject to qualification.
 
 ## Compact sample chain — v0.1.30 Node, v0.1.48 Bridge, v0.1.10 Website
 
@@ -96,23 +230,27 @@ Successful awake end-to-end sample delivery reported after repairing a broken co
 
 ## Communications design
 
-- Permanent hardware identity (MAC-derived), immutable bridge ID, assigned positive 16-bit remote node number, node 0 reserved; recording key bridge/node/channel. Default remote upload interval 30 min (1–1440 min; zero means configuration mode); configuration interval is propagated from Bridge and applied by the Node. Scheduled sessions use generation, UTC reference, explicit nonce-matched grant, guarded window; stale grants suppress normal physical TX but acquisition proceeds. Shared wire code is maintained in both firmware projects. Durable ACK is separate from schedule grant. See [Phase 6](Phase-6-Scheduled-Communications.md).
+- Permanent hardware identity (MAC-derived), immutable bridge ID, assigned positive 16-bit remote node number, node 0 reserved; recording key bridge/node/channel. Default remote upload interval 30 min (1–1440 min; zero means configuration mode); configuration interval is propagated from Bridge and applied by the Node. Scheduled sessions use generation, UTC reference, explicit nonce-matched grant, guarded window; stale grants suppress normal physical TX but acquisition proceeds. Shared wire code is maintained in both firmware projects. Durable ACK is separate from schedule grant. See the scheduled communication and sleep design above.
 - ESP-NOW integrated 2.4 GHz, default hop limit objective 3 and field range 1–10; 30–40-node cluster with one or two relays is an evaluation case, not demonstrated capacity. Scheduled mesh forwarding, preferred-path alternatives, Continuous Mode, direct-only asynchronous alarms and controller functions remain requirements/design work unless separately evidenced. Never relay asynchronous alarms. See [requirements](Requirements.md) and [communications plan](Communications-Optimization-and-Time-Synchronization-Plan.md).
 - Radio shares Bridge Wi-Fi channel; AP/STA transitions can affect ESP-NOW. Authenticated HTTPS combines polling/configuration and bounded multi-stream block upload; reusable connection when possible, reconnection on failure; durable writes precede application ACK, timestamp identities deduplicate retries. Blocked streams must not starve healthy ones. Website queues settings and records current applied/pending state, not a real-time remote actuator.
 
 ## Storage and clock design
 
-- Node RTC RAM is pointer-free validated retained state, 192 × 20-byte records; grouped LittleFS spill with flash-first order, exact-record reconciliation and matching ACK retirement. RTC-only records may be lost on complete power failure (approved); no flash durability assumption for RAM. Bridge uses microSD append/recovery journals, local staging as described above; separate staged/durable/acknowledged counts and ring or stop retention. Both maintain valid UTC and suppress timestamps after backward correction until safe. See [RTC design](RTC-Buffer-and-Clock-Synchronization.md).
+- Node RTC RAM is pointer-free validated retained state, 192 × 20-byte records; grouped LittleFS spill with flash-first order, exact-record reconciliation and matching ACK retirement. RTC-only records may be lost on complete power failure (approved); no flash durability assumption for RAM. Bridge uses microSD append/recovery journals, local staging as described above; separate staged/durable/acknowledged counts and ring or stop retention. Both maintain valid UTC and suppress timestamps after backward correction until safe. See the RTC sample retention and clock synchronization section above (fixed-record capacity is historical).
 - Hosted CSV is the historical sample store (not SQLite or duplicate scaled-value mirror). Store raw values and conversion metadata, sample interval, source identity and UTC start/timeline. TimelineSlotsV1 represents isolated missing samples as empty rows and minor off-grid changes with sparse UTC anchors; rate changes or larger gaps roll over. Existing historical files are preserved. Same durable record identity across retries; private data outside served application tree. See source website DESIGN.md (internal source reference).
 
 ## Hardware and power boundaries
 
 - XIAO ESP32-S3, shared I2C, RTC and onboard environmental sensors; optional OneWire. Bridge includes microSD SPI; standard Node does not. USB debug, primary-lithium supply proposal and inline silicon diode; verify actual rail limits, diode drop across load/temperature, nonrechargeable backup-cell charging compatibility, antenna clearance, storage and decoupling before production use. See the original verified-layout screenshots and BOM status in [Hardware Guide](Hardware-Guide.md). Exact cold battery current, ADC accuracy, antenna/range, long bus and enclosure/mechanical qualification remain open. The retained exploratory design studies are in the internal version history, not field specifications.
-- Awake by default; persistent serial opt-in low-power mode only for eligible workload. Timer wakes sample without radio, communication wakes reacquire time/schedule/grant, no guaranteed battery life until measured. See [Phase 7](Phase-7-Autonomous-Sleep-Wake.md).
+- Awake by default; persistent serial opt-in low-power mode only for eligible workload. Timer wakes sample without radio, communication wakes reacquire time/schedule/grant, no guaranteed battery life until measured. See the scheduled communication and sleep design above.
 
 ## Implementation map and verification
 
 Developer Guide (internal administrator/developer documentation) maps exact source file responsibilities and build/test/deployment flow. internal qualification records controls what has been observed, what is source-complete and what is still open. Independent target tests are needed for schedule, durability, recovery, current and field deployment.
+
+## Public edition revision 2 — 2026-12-23
+
+Consolidates clock/retention and scheduled communication protocols in this document. Earlier private implementation-phase and standalone RTC publications are no longer part of the current public edition.
 
 ## Revision and evidence
 
