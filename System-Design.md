@@ -4,7 +4,7 @@
 **Date:** 2026-12-22 (CST)  
 **Scope:** Current architecture, interfaces, implementation and design boundaries.  
 **Baseline:** Node 0.1.26, Bridge 0.1.44, Website 0.1.4; internal qualification records.  
-**Edition:** Public documentation copy, revision 2 (2026-12-23), including the reviewed current scheduled/RTC design supplement; source history and internal qualification records are maintained separately. See the [public index](README.md).
+**Edition:** Public documentation copy, revision 3 (2026-12-23), with reviewed static illustrations and current scheduling supplement where applicable. Original source version/date and baseline above are retained for the earlier text. See the [public index](README.md).
 
 ## Current scheduled communications and RTC design supplement
 
@@ -35,19 +35,7 @@ remain subject to target qualification. A commanded sleep-disable changes CPU
 sleep only, not radio restrictions. Asynchronous alarms and scheduled relay
 operation are not implemented by this change.
 
-```text
-Example: update interval = transmission window = 60 s; 2 equal slots
-Bridge UTC offset  0       2                     28  30  32                    58  60
-                   | guard |<-- guarded session -->| G | G |<-- guarded session -->| G |
-                   |             Node 1               |             Node 2              |
-Node 1 radio       | prep + sync/config/inventory + samples/ACK + OFF ...             |
-Node 2 radio       | OFF..............................| prep + exchange + OFF ...    |
-                   |<------------ slot 30 s -------->|<------------ slot 30 s ------>|
-Each Node: sample-only wake(s) wherever independently due; radio stays OFF.
-           Radio wakes at assigned nominal start; transmit/receive control and data
-           in the guarded interval; shutdown as soon as initial backlog and
-           command exchange finish, or at the guarded cutoff. No periodic hello.
-```
+![Scheduled communication timing: 60-second update interval, two 30-second slots and two-second guards](Scheduled-Communication-Timing.png)
 
 At 30 min update, up to 32 equal slots of 56.25 s; at 60 min, 112.5 s each.
 For period P seconds and minimum nominal slot M seconds, N = min(32, floor(P/M)),
@@ -67,6 +55,8 @@ the marker wait until a later session. Bridge command queues are volatile,
 website desired-state persists and is retried. At slot cutoff, radio shuts
 down even if incomplete; timing persists in RTC memory and appears at the next
 contact. No hardware timing or power compliance is claimed until measured.
+
+![Guarded communication budget and logical session exchange, 30-record planning example](Scheduled-Session-Exchange.png)
 
 Full-session planning: guarded slot capacity minus estimated preparation,
 transfer/inventory/retries and completion. Radio prep and completion planning
@@ -109,6 +99,8 @@ volatile staging is not protected against full power loss. Legacy journals
 drain before compact journals; see the compact sample chain design for frame
 layout and storage capacity. Keep old recordings and do not downgrade with
 undrained compact data.
+
+![Clock request and reply, turnaround subtraction and network round trip correction](Clock-Synchronization-Timing.png)
 
 Bridge UTC is disciplined by NTP; a fresh reference (last callback <24 h)
 checks the DS3231 and corrects invalid clocks or integer-second offsets above
@@ -178,17 +170,7 @@ Source candidate v0.1.5 is separate from the deployed v0.1.4 baseline. See quali
 
 ## System at a glance
 
-```mermaid
-flowchart LR
-  Sensor[Node sensors] --> Node[Remote Node: acquisition / RTC RAM / LittleFS]
-  Node -->|ESP-NOW scheduled data| Bridge[Bridge: Node 0 / RTC / microSD]
-  Local[Bridge-local sensors] --> Bridge
-  Bridge -->|Durable application ACK| Node
-  Bridge <-->|Authenticated HTTPS poll, configuration, batches| Web[Hosted KIP Data Logger]
-  Web --> Store[Private CSV recordings and indexes]
-  Browser[Operator browser] <-->|HTTPS| Web
-  LocalBrowser[Local browser / USB] <-->|LAN or protected AP / USB| Bridge
-```
+![System architecture: remote Node, Bridge, hosted website, browser and local setup](System-Architecture.png)
 
 The hosted site provides history and configuration, while the Bridge coordinates radio sessions and durable intermediate storage; remote Nodes acquire independently of network availability. Node 0 means the Bridge's own sensors, not a remote radio address. See [User Guide](User-Guide.md) for workflows and [Hardware Guide](Hardware-Guide.md) for actual wiring.
 
