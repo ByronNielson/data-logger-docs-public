@@ -4,24 +4,20 @@
 **Date:** 2026-12-22 (CST)  
 **Scope:** A technically literate operator new to the system; installation, monitoring, configuration and maintenance.  
 **Baseline:** Node 0.1.26, Bridge 0.1.44, Website 0.1.4; internal qualification records.  
-**Edition:** Public documentation copy; source history and internal qualification records are maintained separately. See the [public index](README.md).
+**Edition:** Public documentation copy, revision 3 (2026-12-23), with reviewed static illustrations and current scheduling supplement where applicable. Original source version/date and baseline above are retained for the earlier text. See the [public index](README.md).
 
 ## 1. What the system does
 
 The Data Logger measures physical conditions over time, retains readings locally during outages, and displays historical recordings in a web browser. It is a logging system, not yet a fully qualified general-purpose remote controller or alarm network.
 
-```mermaid
-flowchart LR
-  N[Remote Node: local sensors] -->|ESP-NOW| B[Bridge: local sensors and microSD]
-  B -->|HTTPS| W[KIP Data Logger website]
-  W <--> U[Browser: configuration and graphs]
-  L[Local browser / USB] <--> B
-```
+![System architecture: remote Node, Bridge, hosted website, browser and local setup](System-Architecture.png)
+
+For current slot and sleep operation, see [System Design](System-Design.md) and the [communications timing diagrams](Communications-Optimization-and-Time-Synchronization-Plan.md).
 
 | Term | Meaning |
 |---|---|
 | Bridge | Powered gateway with SD storage, clock reference, Wi-Fi and ESP-NOW; its own sensors are Node 0. |
-| Node | Remote assigned board with sensors and RTC RAM/flash; may be awake or opt-in sleeping. |
+| Node | Remote assigned board with sensors and RTC RAM/flash; in current strict firmware samples independently, sleeps when eligible and uses its assigned radio slot. |
 | Channel | A specific measurement on a board, e.g. humidity on Node 2 channel 1. A channel number alone is not globally unique. |
 | Sample | Raw acquired value and UTC position; graph converts to engineering units. Pressure also retains raw temperature for compensation. |
 | Recording | A historical file for a bridge/node/channel and sampling interval, with raw data and conversion metadata. |
